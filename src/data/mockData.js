@@ -6,7 +6,6 @@ export const globalKpiData = [
     { id: 'tests', title: 'Проведено тестів', value: '3,120,000,000', change: '+2.40%', isPositive: true }
 ];
 
-
 export const countriesData = [
     { id: 1, country: 'Україна', continent: 'Європа', cases: 5557000, recovered: 5440000 },
     { id: 2, country: 'Німеччина', continent: 'Європа', cases: 38400000, recovered: 38200000 },

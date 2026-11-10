@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export function ToggleWidget() {
+export function Toggle() {
     const [isTodayOnly, setIsTodayOnly] = useState(false);
 
     const handleToggle = () => {

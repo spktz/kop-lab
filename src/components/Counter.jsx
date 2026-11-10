@@ -1,19 +1,11 @@
 import { useState } from 'react';
 
-export function CounterWidget({ title = "Глибина прогнозу аналізу" }) {
-    const [days, setDays] = useState(7);
+export function Counter({ initialDays = 7, title = "Глибина прогнозу аналізу" }) {
+    const [days, setDays] = useState(initialDays);
 
-    const handleIncrement = () => {
-        setDays(prevDays => prevDays + 1);
-    };
-
-    const handleDecrement = () => {
-        setDays(prevDays => (prevDays > 1 ? prevDays - 1 : 1));
-    };
-
-    const handleReset = () => {
-        setDays(7);
-    };
+    const handleIncrement = () => setDays(prev => prev + 1);
+    const handleDecrement = () => setDays(prev => (prev > 1 ? prev - 1 : 1));
+    const handleReset = () => setDays(initialDays);
 
     return (
         <div className="widget-card">

@@ -4,7 +4,7 @@ export function KpiCard({ title, value, change, isPositive }) {
             <span className="kpi-title">{title}</span>
             <div className="kpi-value">{value}</div>
             <div className={`kpi-change ${isPositive ? 'positive' : 'negative'}`}>
-                {change} за останній тиждень
+                {change}
             </div>
         </div>
     );
