@@ -1,18 +1,12 @@
 import { useState } from 'react';
 
 export function CountryTable({ countries = [] }) {
-    const [selectedContinent, setSelectedContinent] = useState('All');
-    const [sortField, setSortField] = useState('cases'); // Початкове сортування за кількістю випадків
+    const [sortField, setSortField] = useState('cases');
     const [sortOrder, setSortOrder] = useState('desc');
-    const continents = ['All', ...new Set(countries.map(item => item.continent).filter(Boolean))];
 
-    const filteredCountries = selectedContinent === 'All'
-        ? countries
-        : countries.filter(item => item.continent === selectedContinent);
-
-    const sortedCountries = [...filteredCountries].sort((a, b) => {
-        let aValue = a[sortField];
-        let bValue = b[sortField];
+    const sortedCountries = [...countries].sort((a, b) => {
+        const aValue = a[sortField];
+        const bValue = b[sortField];
 
         if (typeof aValue === 'string') {
             return sortOrder === 'asc'
@@ -25,7 +19,7 @@ export function CountryTable({ countries = [] }) {
 
     const handleSort = (field) => {
         if (sortField === field) {
-            setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
+            setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
         } else {
             setSortField(field);
             setSortOrder('desc');
@@ -41,18 +35,6 @@ export function CountryTable({ countries = [] }) {
         <div className="widget-card full-width">
             <div className="widget-header">
                 <h3>Статистика по країнах ({sortedCountries.length})</h3>
-
-                <select
-                    value={selectedContinent}
-                    onChange={(e) => setSelectedContinent(e.target.value)}
-                    className="filter-select"
-                >
-                    {continents.map(continent => (
-                        <option key={continent} value={continent}>
-                            {continent === 'All' ? 'Усі континенти' : continent}
-                        </option>
-                    ))}
-                </select>
             </div>
 
             <table className="data-table">
@@ -91,6 +73,6 @@ export function CountryTable({ countries = [] }) {
                 ))}
                 </tbody>
             </table>
-            </div>
+        </div>
     );
 }
