@@ -112,8 +112,8 @@ function aggregateCountriesStats(countriesList) {
     );
 }
 
-export async function fetchDashboardData(filters = {}) {
-    const countriesResponse = await fetch(`${BASE_URL}/countries`);
+export async function fetchDashboardData(filters = {}, signal) {
+    const countriesResponse = await fetch(`${BASE_URL}/countries`, { signal });
     if (!countriesResponse.ok) {
         throw new Error(`Помилка сервера: ${countriesResponse.status}`);
     }
@@ -133,7 +133,7 @@ export async function fetchDashboardData(filters = {}) {
 
     let kpi;
     if (!hasActiveFilters(filters)) {
-        const globalResponse = await fetch(`${BASE_URL}/all`);
+        const globalResponse = await fetch(`${BASE_URL}/all`, { signal });
         if (!globalResponse.ok) {
             throw new Error(`Помилка сервера: ${globalResponse.status}`);
         }
@@ -145,4 +145,74 @@ export async function fetchDashboardData(filters = {}) {
     }
 
     return { kpi, countries };
+}
+
+
+export async function fetchCountryDetails(id, signal) {
+    if (!id) {
+        throw new Error('NOT_FOUND');
+    }
+
+    const response = await fetch(`${BASE_URL}/countries/${encodeURIComponent(id)}`, { signal });
+
+    if (response.status === 404) {
+        throw new Error('NOT_FOUND');
+    }
+
+    if (!response.ok) {
+        throw new Error(`Помилка сервера: ${response.status}`);
+    }
+
+    const item = await response.json();
+    return mapCountryDetails(item);
+}
+
+function mapCountryDetails(item) {
+    return {
+        id: item.countryInfo?._id || item.country,
+        country: item.country,
+        iso2: item.countryInfo?.iso2 || '—',
+        iso3: item.countryInfo?.iso3 || '—',
+        flag: item.countryInfo?.flag || '',
+        continent: item.continent || 'Невідомо',
+        population: item.population || 0,
+        critical: item.critical || 0,
+        tests: item.tests || 0,
+        casesPerOneMillion: item.casesPerOneMillion || 0,
+        deathsPerOneMillion: item.deathsPerOneMillion || 0,
+        testsPerOneMillion: item.testsPerOneMillion || 0,
+        updated: item.updated
+            ? new Date(item.updated).toLocaleString('uk-UA')
+            : 'Невідомо',
+        kpiCards: [
+            {
+                id: 'cases',
+                title: 'Усього випадків',
+                value: (item.cases || 0).toLocaleString(),
+                change: `+${(item.todayCases || 0).toLocaleString()} за добу`,
+                isPositive: false
+            },
+            {
+                id: 'recovered',
+                title: 'Усього одужало',
+                value: (item.recovered || 0).toLocaleString(),
+                change: `+${(item.todayRecovered || 0).toLocaleString()} за добу`,
+                isPositive: true
+            },
+            {
+                id: 'deaths',
+                title: 'Фатальні випадки',
+                value: (item.deaths || 0).toLocaleString(),
+                change: `+${(item.todayDeaths || 0).toLocaleString()} за добу`,
+                isPositive: false
+            },
+            {
+                id: 'active',
+                title: 'Активні випадки',
+                value: (item.active || 0).toLocaleString(),
+                change: `Критичних: ${(item.critical || 0).toLocaleString()}`,
+                isPositive: false
+            }
+        ]
+    };
 }

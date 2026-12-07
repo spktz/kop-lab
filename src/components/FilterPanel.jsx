@@ -1,24 +1,13 @@
-import { useForm, Controller } from 'react-hook-form';
+import { useContext } from 'react';
+import { Controller } from 'react-hook-form';
+import { FiltersContext } from '../context/FiltersContext';
 import {DEFAULT_FILTERS, CONTINENT_OPTIONS, LIMIT_OPTIONS} from '../constants/filters';
 
-export function FilterPanel({ onFilterChange }) {
-    const { control, getValues, reset } = useForm({
-        defaultValues: DEFAULT_FILTERS
-    });
-
-    const handleFieldChange = (fieldName, fieldOnChange, event) => {
-        fieldOnChange(event);
-        const updatedFilters = {
-            ...DEFAULT_FILTERS,
-            ...getValues(),
-            [fieldName]: event.target.value
-        };
-        onFilterChange(updatedFilters);
-    };
+export function FilterPanel() {
+    const { control, reset } = useContext(FiltersContext);
 
     const handleReset = () => {
         reset(DEFAULT_FILTERS);
-        onFilterChange(DEFAULT_FILTERS);
     };
 
     return (
@@ -45,8 +34,7 @@ export function FilterPanel({ onFilterChange }) {
                                 id="filter-search"
                                 type="text"
                                 placeholder="Наприклад: Ukraine..."
-                                value={field.value}
-                                onChange={(e) => handleFieldChange('search', field.onChange, e)}
+                                {...field}
                                 className="filter-input"
                             />
                         )}
@@ -61,8 +49,7 @@ export function FilterPanel({ onFilterChange }) {
                         render={({ field }) => (
                             <select
                                 id="filter-continent"
-                                value={field.value}
-                                onChange={(e) => handleFieldChange('continent', field.onChange, e)}
+                                {...field}
                                 className="filter-select"
                             >
                                 {CONTINENT_OPTIONS.map((option) => (
@@ -87,8 +74,7 @@ export function FilterPanel({ onFilterChange }) {
                                 min="0"
                                 step="1000"
                                 placeholder="Наприклад: 10000"
-                                value={field.value}
-                                onChange={(e) => handleFieldChange('minCases', field.onChange, e)}
+                                {...field}
                                 className="filter-input"
                             />
                         )}
@@ -103,8 +89,7 @@ export function FilterPanel({ onFilterChange }) {
                         render={({ field }) => (
                             <select
                                 id="filter-limit"
-                                value={field.value}
-                                onChange={(e) => handleFieldChange('limit', field.onChange, e)}
+                                {...field}
                                 className="filter-select"
                             >
                                 {LIMIT_OPTIONS.map((option) => (

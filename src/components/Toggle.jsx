@@ -1,28 +1,39 @@
-import { useState } from 'react';
+import { useContext } from 'react';
+import { ThemeContext } from '../context/ThemeContext';
 
-export function Toggle() {
-    const [isTodayOnly, setIsTodayOnly] = useState(false);
+export function Toggle({ compact = false }) {
+    const { theme, toggleTheme } = useContext(ThemeContext);
+    const isDark = theme === 'dark';
 
-    const handleToggle = () => {
-        setIsTodayOnly(prevState => !prevState);
-    };
+    if (compact) {
+        return (
+            <button
+                type="button"
+                className="theme-toggle-btn"
+                onClick={toggleTheme}
+                aria-label="Перемкнути тему"
+            >
+                {isDark ? 'Світла тема' : 'Темна тема'}
+            </button>
+        );
+    }
 
     return (
         <div className="widget-card">
-            <h3>Період статистики</h3>
+            <h3>Тема оформлення</h3>
 
-            <div className={`period-badge ${isTodayOnly ? 'today' : 'all-time'}`}>
-                {isTodayOnly ? 'Оперативні дані (за 24г)' : 'Сумарні дані (за весь час)'}
+            <div className={`period-badge ${isDark ? 'today' : 'all-time'}`}>
+                {isDark ? 'Темна тема (Dark Mode)' : 'Світла тема (Light Mode)'}
             </div>
 
             <p className="widget-description">
-                {isTodayOnly
-                    ? 'Показано нові випадки та одужання за останню добу.'
-                    : 'Показано повну статистику від початку спостережень.'}
+                {isDark
+                    ? 'Увімкнено темну палітру'
+                    : 'Увімкнено базову світлу'}
             </p>
 
-            <button className="toggle-btn" onClick={handleToggle}>
-                {isTodayOnly ? 'Показати "За весь час"' : 'Показати "За сьогодні"'}
+            <button type="button" className="toggle-btn" onClick={toggleTheme}>
+                {isDark ? 'Перемкнути на світлу' : 'Перемкнути на темну'}
             </button>
         </div>
     );

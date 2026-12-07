@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 
 export function CountryTable({ countries = [] }) {
     const [sortField, setSortField] = useState('cases');
     const [sortOrder, setSortOrder] = useState('desc');
+    const navigate = useNavigate();
 
     const sortedCountries = [...countries].sort((a, b) => {
         const aValue = a[sortField];
@@ -31,10 +33,15 @@ export function CountryTable({ countries = [] }) {
         return sortOrder === 'asc' ? ' ↑' : ' ↓';
     };
 
+    const handleRowClick = (id) => {
+        navigate(`/country/${encodeURIComponent(id)}`);
+    };
+
     return (
         <div className="widget-card full-width">
             <div className="widget-header">
                 <h3>Статистика по країнах ({sortedCountries.length})</h3>
+                <span className="table-hint">Натисніть на рядок для перегляду деталей</span>
             </div>
 
             <table className="data-table">
@@ -62,8 +69,20 @@ export function CountryTable({ countries = [] }) {
                 </thead>
                 <tbody>
                 {sortedCountries.map((item) => (
-                    <tr key={item.id}>
-                        <td><strong>{item.country}</strong></td>
+                    <tr
+                        key={item.id}
+                        onClick={() => handleRowClick(item.id)}
+                        className="clickable-row"
+                    >
+                        <td>
+                            <Link
+                                to={`/country/${encodeURIComponent(item.id)}`}
+                                className="country-link"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                <strong>{item.country}</strong>
+                            </Link>
+                        </td>
                         <td>{item.continent}</td>
                         <td>{item.cases ? item.cases.toLocaleString() : 0}</td>
                         <td>{item.recovered ? item.recovered.toLocaleString() : 0}</td>

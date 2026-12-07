@@ -7,13 +7,14 @@ export function useFetch(fetchFn, params) {
 
     useEffect(() => {
         let isCancelled = false;
+        const controller = new AbortController();
 
         async function executeFetch() {
             try {
                 setLoading(true);
                 setError(null);
 
-                const result = await fetchFn(params);
+                const result = await fetchFn(params, controller.signal);
 
                 if (!isCancelled) {
                     setData(result);
@@ -33,6 +34,7 @@ export function useFetch(fetchFn, params) {
 
         return () => {
             isCancelled = true;
+            controller.abort();
         };
     }, [fetchFn, params]);
 
