@@ -112,59 +112,43 @@ function aggregateCountriesStats(countriesList) {
     );
 }
 
-export async function fetchDashboardData(filters = {}, signal) {
-    const countriesResponse = await fetch(`${BASE_URL}/countries`, { signal });
-    if (!countriesResponse.ok) {
-        throw new Error(`Помилка сервера: ${countriesResponse.status}`);
+async function requestStats(path, signal, notFoundMessage) {
+    const response = await fetch(BASE_URL + path, { signal });
+    if (!response.ok) {
+        if (response.status === 404 && notFoundMessage) {
+            throw new Error(notFoundMessage);
+        }
+        throw new Error(`Помилка сервера: ${response.status}`);
     }
+    return response.json();
+}
 
-    const rawCountries = await countriesResponse.json();
-    const filteredRaw = applyCountryFilters(rawCountries, filters);
-
-    const countries = filteredRaw.map((item) => ({
-        id: item.countryInfo._id || item.country,
+function mapCountryRow(item) {
+    return {
+        id: item.countryInfo?._id || item.country,
         country: item.country,
         continent: item.continent || 'Невідомо',
         cases: item.cases,
         recovered: item.recovered,
         deaths: item.deaths,
         active: item.active
-    }));
-
-    let kpi;
-    if (!hasActiveFilters(filters)) {
-        const globalResponse = await fetch(`${BASE_URL}/all`, { signal });
-        if (!globalResponse.ok) {
-            throw new Error(`Помилка сервера: ${globalResponse.status}`);
-        }
-        const globalStats = await globalResponse.json();
-        kpi = mapStatsToKpiCards(globalStats);
-    } else {
-        const aggregatedStats = aggregateCountriesStats(filteredRaw);
-        kpi = mapStatsToKpiCards(aggregatedStats);
-    }
-
-    return { kpi, countries };
+    };
 }
 
+export async function fetchDashboardData(filters = {}, signal) {
+    const countries = await requestStats('/countries', signal);
+    const selection = applyCountryFilters(countries, filters);
+    const stats = hasActiveFilters(filters)
+        ? aggregateCountriesStats(selection)
+        : await requestStats('/all', signal);
+
+    return { kpi: mapStatsToKpiCards(stats), countries: selection.map(mapCountryRow) };
+}
 
 export async function fetchCountryDetails(id, signal) {
-    if (!id) {
-        throw new Error('NOT_FOUND');
-    }
-
-    const response = await fetch(`${BASE_URL}/countries/${encodeURIComponent(id)}`, { signal });
-
-    if (response.status === 404) {
-        throw new Error('NOT_FOUND');
-    }
-
-    if (!response.ok) {
-        throw new Error(`Помилка сервера: ${response.status}`);
-    }
-
-    const item = await response.json();
-    return mapCountryDetails(item);
+    if (!id) throw new Error('NOT_FOUND');
+    const country = await requestStats(`/countries/${encodeURIComponent(id)}`, signal, 'NOT_FOUND');
+    return mapCountryDetails(country);
 }
 
 function mapCountryDetails(item) {

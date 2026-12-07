@@ -1,14 +1,24 @@
-import { useContext } from 'react';
-import { Controller } from 'react-hook-form';
-import { FiltersContext } from '../context/FiltersContext';
-import {DEFAULT_FILTERS, CONTINENT_OPTIONS, LIMIT_OPTIONS} from '../constants/filters';
+import { useEffect } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useDashboardStore } from '../store/dashboard';
+import { CONTINENT_OPTIONS, DEFAULT_FILTERS, LIMIT_OPTIONS, SEARCH_DEBOUNCE_MS } from '../constants/filters';
+import { useDebounce } from '../hooks/useDebounce';
 
 export function FilterPanel() {
-    const { control, reset } = useContext(FiltersContext);
+    const filters = useDashboardStore((state) => state.filters);
+    const applyFilters = useDashboardStore((state) => state.applyFilters);
+    const { control, reset } = useForm({ defaultValues: filters });
+    const draft = useWatch({ control });
+    const selection = useDebounce(draft, SEARCH_DEBOUNCE_MS);
 
-    const handleReset = () => {
+    useEffect(() => {
+        applyFilters(selection);
+    }, [applyFilters, selection]);
+
+    function handleReset() {
         reset(DEFAULT_FILTERS);
-    };
+        applyFilters(DEFAULT_FILTERS);
+    }
 
     return (
         <section className="widget-card full-width filter-panel">

@@ -6,7 +6,6 @@ export function useFetch(fetchFn, params) {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        let isCancelled = false;
         const controller = new AbortController();
 
         async function executeFetch() {
@@ -16,15 +15,15 @@ export function useFetch(fetchFn, params) {
 
                 const result = await fetchFn(params, controller.signal);
 
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setData(result);
                 }
             } catch (err) {
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setError(err.message || 'Помилка завантаження даних');
                 }
             } finally {
-                if (!isCancelled) {
+                if (!controller.signal.aborted) {
                     setLoading(false);
                 }
             }
@@ -33,7 +32,6 @@ export function useFetch(fetchFn, params) {
         executeFetch();
 
         return () => {
-            isCancelled = true;
             controller.abort();
         };
     }, [fetchFn, params]);

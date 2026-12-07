@@ -1,8 +1,8 @@
-import { useContext } from 'react';
-import { ThemeContext } from '../context/ThemeContext';
+import { useDashboardStore } from '../store/dashboard';
 
 export function Toggle({ compact = false }) {
-    const { theme, toggleTheme } = useContext(ThemeContext);
+    const theme = useDashboardStore((state) => state.theme);
+    const toggleTheme = useDashboardStore((state) => state.toggleTheme);
     const isDark = theme === 'dark';
 
     if (compact) {

@@ -2,6 +2,8 @@ import { useParams, Link } from 'react-router';
 import { useFetch } from '../hooks/useFetch';
 import { fetchCountryDetails } from '../services/api';
 import { KpiCard } from '../components/KpiCard';
+import { FavoriteButton } from '../components/FavoriteButton';
+import { Toggle } from '../components/Toggle';
 
 export function CountryDetailsPage() {
     const { id } = useParams();
@@ -13,6 +15,7 @@ export function CountryDetailsPage() {
                 <Link to="/" className="back-link">
                     ← Назад до дашборду
                 </Link>
+                <Toggle compact />
             </div>
 
             {loading && (
@@ -58,9 +61,10 @@ export function CountryDetailsPage() {
                                 </p>
                             </div>
                         </div>
-                        <span className="details-updated">
-                            Оновлено: {country.updated}
-                        </span>
+                        <div className="details-actions">
+                            <FavoriteButton id={country.id} />
+                            <span className="details-updated">Оновлено: {country.updated}</span>
+                        </div>
                     </section>
 
                     <section className="kpi-grid">

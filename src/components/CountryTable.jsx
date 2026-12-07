@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { FavoriteButton } from './FavoriteButton';
 
 export function CountryTable({ countries = [] }) {
     const [sortField, setSortField] = useState('cases');
@@ -47,6 +48,7 @@ export function CountryTable({ countries = [] }) {
             <table className="data-table">
                 <thead>
                 <tr>
+                    <th>Обране</th>
                     <th onClick={() => handleSort('country')} style={{ cursor: 'pointer' }}>
                         Країна{getSortIcon('country')}
                     </th>
@@ -74,6 +76,7 @@ export function CountryTable({ countries = [] }) {
                         onClick={() => handleRowClick(item.id)}
                         className="clickable-row"
                     >
+                        <td onClick={(event) => event.stopPropagation()}><FavoriteButton id={item.id} /></td>
                         <td>
                             <Link
                                 to={`/country/${encodeURIComponent(item.id)}`}
