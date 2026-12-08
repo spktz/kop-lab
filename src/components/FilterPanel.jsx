@@ -3,10 +3,19 @@ import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useDashboardStore } from '../store/dashboard';
 import { CONTINENT_OPTIONS, DEFAULT_FILTERS, LIMIT_OPTIONS, SEARCH_DEBOUNCE_MS } from '../constants/filters';
 import { useDebounce } from '../hooks/useDebounce';
+import { Button, Card, FormField, Input, Layout, Select, Text } from '../ui';
+
+const fields = [
+    { name: 'search', id: 'filter-search', label: 'Пошук за країною', placeholder: 'Наприклад: Ukraine...' },
+    { name: 'continent', id: 'filter-continent', label: 'Континент', options: CONTINENT_OPTIONS },
+    { name: 'minCases', id: 'filter-min-cases', label: 'Мін. кількість випадків',
+        type: 'number', min: 0, step: 1000, placeholder: 'Наприклад: 10000' },
+    { name: 'limit', id: 'filter-limit', label: 'Ліміт записів', options: LIMIT_OPTIONS },
+];
 
 export function FilterPanel() {
-    const filters = useDashboardStore((state) => state.filters);
-    const applyFilters = useDashboardStore((state) => state.applyFilters);
+    const filters = useDashboardStore(state => state.filters);
+    const applyFilters = useDashboardStore(state => state.applyFilters);
     const { control, reset } = useForm({ defaultValues: filters });
     const draft = useWatch({ control });
     const selection = useDebounce(draft, SEARCH_DEBOUNCE_MS);
@@ -21,97 +30,20 @@ export function FilterPanel() {
     }
 
     return (
-        <section className="widget-card full-width filter-panel">
-            <div className="filter-panel-header">
-                <h3>Фільтри та пошук</h3>
-                <button
-                    type="button"
-                    onClick={handleReset}
-                    className="reset-btn filter-reset-btn"
-                >
-                    Скинути фільтри
-                </button>
-            </div>
-
-            <form className="filter-form" onSubmit={(e) => e.preventDefault()}>
-                <div className="filter-field">
-                    <label htmlFor="filter-search">Пошук за країною</label>
-                    <Controller
-                        name="search"
-                        control={control}
-                        render={({ field }) => (
-                            <input
-                                id="filter-search"
-                                type="text"
-                                placeholder="Наприклад: Ukraine..."
-                                {...field}
-                                className="filter-input"
-                            />
-                        )}
-                    />
-                </div>
-
-                <div className="filter-field">
-                    <label htmlFor="filter-continent">Континент</label>
-                    <Controller
-                        name="continent"
-                        control={control}
-                        render={({ field }) => (
-                            <select
-                                id="filter-continent"
-                                {...field}
-                                className="filter-select"
-                            >
-                                {CONTINENT_OPTIONS.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    />
-                </div>
-
-                <div className="filter-field">
-                    <label htmlFor="filter-min-cases">Мін. кількість випадків</label>
-                    <Controller
-                        name="minCases"
-                        control={control}
-                        render={({ field }) => (
-                            <input
-                                id="filter-min-cases"
-                                type="number"
-                                min="0"
-                                step="1000"
-                                placeholder="Наприклад: 10000"
-                                {...field}
-                                className="filter-input"
-                            />
-                        )}
-                    />
-                </div>
-
-                <div className="filter-field">
-                    <label htmlFor="filter-limit">Ліміт записів</label>
-                    <Controller
-                        name="limit"
-                        control={control}
-                        render={({ field }) => (
-                            <select
-                                id="filter-limit"
-                                {...field}
-                                className="filter-select"
-                            >
-                                {LIMIT_OPTIONS.map((option) => (
-                                    <option key={option.value} value={option.value}>
-                                        {option.label}
-                                    </option>
-                                ))}
-                            </select>
-                        )}
-                    />
-                </div>
-            </form>
-        </section>
+        <Card>
+            <Layout variant="between">
+                <Text as="h2" variant="title">Фільтри та пошук</Text>
+                <Button variant="secondary" onClick={handleReset}>Скинути фільтри</Button>
+            </Layout>
+            <Layout as="form" variant="tiles" onSubmit={event => event.preventDefault()}>
+                {fields.map(({ name, id, label, options, ...inputProps }) => (
+                    <FormField key={name} label={label} htmlFor={id}>
+                        <Controller name={name} control={control} render={({ field }) => options
+                            ? <Select id={id} options={options} {...field} />
+                            : <Input id={id} {...inputProps} {...field} />} />
+                    </FormField>
+                ))}
+            </Layout>
+        </Card>
     );
 }

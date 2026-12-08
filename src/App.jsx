@@ -3,31 +3,31 @@ import { useEffect } from 'react';
 import { useDashboardStore } from './store/dashboard';
 import { DashboardPage } from './pages/DashboardPage';
 import { CountryDetailsPage } from './pages/CountryDetailsPage';
-import './App.css';
+import { Button, Card, Layout, Text } from './ui';
 
 export default function App() {
-    const theme = useDashboardStore((state) => state.theme);
+    const theme = useDashboardStore(state => state.theme);
     useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.dataset.theme = theme;
         localStorage.setItem('dashboard-theme', theme);
     }, [theme]);
+
     return (
         <BrowserRouter>
-            <div className="dashboard-container">
-                <header className="dashboard-header">
-                    <Link to="/" className="header-brand">
-                        <h1>Дашборд епідеміологічної статистики</h1>
-                    </Link>
-                </header>
-
-                <main>
+            <Layout variant="page">
+                <Card as="header" variant="banner">
+                    <Text as="h1" variant="display">
+                        <Button as={Link} variant="link" to="/">Дашборд епідеміологічної статистики</Button>
+                    </Text>
+                </Card>
+                <Layout as="main">
                     <Routes>
                         <Route path="/" element={<DashboardPage />} />
                         <Route path="/country/:id" element={<CountryDetailsPage />} />
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
-                </main>
-            </div>
+                </Layout>
+            </Layout>
         </BrowserRouter>
     );
 }

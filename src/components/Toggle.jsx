@@ -1,40 +1,22 @@
 import { useDashboardStore } from '../store/dashboard';
+import { Badge, Button, Card, Text } from '../ui';
 
 export function Toggle({ compact = false }) {
-    const theme = useDashboardStore((state) => state.theme);
-    const toggleTheme = useDashboardStore((state) => state.toggleTheme);
-    const isDark = theme === 'dark';
-
+    const isDark = useDashboardStore(state => state.theme === 'dark');
+    const toggleTheme = useDashboardStore(state => state.toggleTheme);
     if (compact) {
         return (
-            <button
-                type="button"
-                className="theme-toggle-btn"
-                onClick={toggleTheme}
-                aria-label="Перемкнути тему"
-            >
+            <Button variant="secondary" size="small" onClick={toggleTheme} aria-label="Перемкнути тему">
                 {isDark ? 'Світла тема' : 'Темна тема'}
-            </button>
+            </Button>
         );
     }
-
     return (
-        <div className="widget-card">
-            <h3>Тема оформлення</h3>
-
-            <div className={`period-badge ${isDark ? 'today' : 'all-time'}`}>
-                {isDark ? 'Темна тема (Dark Mode)' : 'Світла тема (Light Mode)'}
-            </div>
-
-            <p className="widget-description">
-                {isDark
-                    ? 'Увімкнено темну палітру'
-                    : 'Увімкнено базову світлу'}
-            </p>
-
-            <button type="button" className="toggle-btn" onClick={toggleTheme}>
-                {isDark ? 'Перемкнути на світлу' : 'Перемкнути на темну'}
-            </button>
-        </div>
+        <Card>
+            <Text as="h2" variant="title">Тема оформлення</Text>
+            <Badge>{isDark ? 'Темна тема (Dark Mode)' : 'Світла тема (Light Mode)'}</Badge>
+            <Text variant="muted">{isDark ? 'Увімкнено темну палітру' : 'Увімкнено базову світлу'}</Text>
+            <Button onClick={toggleTheme}>{isDark ? 'Перемкнути на світлу' : 'Перемкнути на темну'}</Button>
+        </Card>
     );
 }

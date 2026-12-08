@@ -1,132 +1,76 @@
-import { useParams, Link } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { useFetch } from '../hooks/useFetch';
 import { fetchCountryDetails } from '../services/api';
-import { KpiCard } from '../components/KpiCard';
+import { KpiGrid } from '../components/KpiGrid';
 import { FavoriteButton } from '../components/FavoriteButton';
 import { Toggle } from '../components/Toggle';
+import { Button, Card, Identity, Layout, StatusCard, Text } from '../ui';
+
+const indicators = [
+    ['population', 'Населення країни', ' осіб'],
+    ['tests', 'Усього проведено тестів'],
+    ['critical', 'Критичний стан'],
+    ['casesPerOneMillion', 'Випадків на 1 млн населення'],
+    ['deathsPerOneMillion', 'Смертей на 1 млн населення'],
+    ['testsPerOneMillion', 'Тестів на 1 млн населення'],
+];
+
+function CountrySummary({ country }) {
+    return (
+        <Card>
+            <Layout variant="between">
+                <Identity title={country.country} image={country.flag} imageAlt={`Прапор ${country.country}`}
+                    description={`Континент: ${country.continent} · Код ISO: ${country.iso2} / ${country.iso3}`} />
+                <Layout variant="row">
+                    <FavoriteButton id={country.id} />
+                    <Text variant="muted">Оновлено: {country.updated}</Text>
+                </Layout>
+            </Layout>
+        </Card>
+    );
+}
+
+function CountryDetails({ id }) {
+    const { data: country, loading, error } = useFetch(fetchCountryDetails, id);
+    if (loading) return <StatusCard kind="loading" title="Завантаження детальної статистики по країні..." />;
+    if (error === 'NOT_FOUND') {
+        return (
+            <StatusCard title="Країну не знайдено">
+                <Text>За ідентифікатором «{id}» записів у базі даних не існує.</Text>
+                <Button as={Link} to="/">Повернутися на головну сторінку</Button>
+            </StatusCard>
+        );
+    }
+    if (error) return <StatusCard kind="error" title="Помилка завантаження деталей"><Text>{error}</Text></StatusCard>;
+    if (!country) return null;
+    return (
+        <>
+            <CountrySummary country={country} />
+            <KpiGrid items={country.kpiCards} />
+            <Card>
+                <Text as="h2" variant="title">Розширені демографічні та медичні показники</Text>
+                <Layout variant="tiles">
+                    {indicators.map(([key, label, unit = '']) => (
+                        <Layout key={key}>
+                            <Text variant="muted">{label}</Text>
+                            <Text as="strong">{country[key].toLocaleString()}{unit}</Text>
+                        </Layout>
+                    ))}
+                </Layout>
+            </Card>
+        </>
+    );
+}
 
 export function CountryDetailsPage() {
     const { id } = useParams();
-    const { data: country, loading, error } = useFetch(fetchCountryDetails, id);
-
     return (
-        <div className="details-page">
-            <div className="details-nav">
-                <Link to="/" className="back-link">
-                    ← Назад до дашборду
-                </Link>
+        <Layout>
+            <Layout as="nav" variant="between">
+                <Button as={Link} variant="link" to="/">← Назад до дашборду</Button>
                 <Toggle compact />
-            </div>
-
-            {loading && (
-                <div className="status-card loading-state">
-                    Завантаження детальної статистики по країні...
-                </div>
-            )}
-
-            {!loading && error === 'NOT_FOUND' && (
-                <div className="status-card empty-state">
-                    <h2>Країну не знайдено</h2>
-                    <p>
-                        За ідентифікатором <strong>«{id}»</strong> записів у базі даних не існує.
-                    </p>
-                    <Link to="/" className="back-link-btn">
-                        Повернутися на головну сторінку
-                    </Link>
-                </div>
-            )}
-
-            {!loading && error && error !== 'NOT_FOUND' && (
-                <div className="status-card error-state">
-                    <strong>Помилка завантаження деталей:</strong> {error}
-                </div>
-            )}
-
-            {!loading && !error && country && (
-                <>
-                    <section className="widget-card details-hero">
-                        <div className="details-hero-main">
-                            {country.flag && (
-                                <img
-                                    src={country.flag}
-                                    alt={`Прапор ${country.country}`}
-                                    className="country-flag"
-                                />
-                            )}
-                            <div>
-                                <h2 className="details-country-title">{country.country}</h2>
-                                <p className="details-meta">
-                                    Континент: <strong>{country.continent}</strong> · Код ISO:{' '}
-                                    <strong>{country.iso2} / {country.iso3}</strong>
-                                </p>
-                            </div>
-                        </div>
-                        <div className="details-actions">
-                            <FavoriteButton id={country.id} />
-                            <span className="details-updated">Оновлено: {country.updated}</span>
-                        </div>
-                    </section>
-
-                    <section className="kpi-grid">
-                        {country.kpiCards.map((kpi) => (
-                            <KpiCard
-                                key={kpi.id}
-                                title={kpi.title}
-                                value={kpi.value}
-                                change={kpi.change}
-                                isPositive={kpi.isPositive}
-                            />
-                        ))}
-                    </section>
-
-                    <section className="widget-card full-width">
-                        <h3>Розширені демографічні та медичні показники</h3>
-                        <div className="extended-metrics-grid">
-                            <div className="metric-item">
-                                <span className="metric-label">Населення країни</span>
-                                <span className="metric-value">
-                                    {country.population.toLocaleString()} осіб
-                                </span>
-                            </div>
-
-                            <div className="metric-item">
-                                <span className="metric-label">Усього проведено тестів</span>
-                                <span className="metric-value">
-                                    {country.tests.toLocaleString()}
-                                </span>
-                            </div>
-
-                            <div className="metric-item">
-                                <span className="metric-label">Критичний стан</span>
-                                <span className="metric-value">
-                                    {country.critical.toLocaleString()}
-                                </span>
-                            </div>
-
-                            <div className="metric-item">
-                                <span className="metric-label">Випадків на 1 млн населення</span>
-                                <span className="metric-value">
-                                    {country.casesPerOneMillion.toLocaleString()}
-                                </span>
-                            </div>
-
-                            <div className="metric-item">
-                                <span className="metric-label">Смертей на 1 млн населення</span>
-                                <span className="metric-value">
-                                    {country.deathsPerOneMillion.toLocaleString()}
-                                </span>
-                            </div>
-
-                            <div className="metric-item">
-                                <span className="metric-label">Тестів на 1 млн населення</span>
-                                <span className="metric-value">
-                                    {country.testsPerOneMillion.toLocaleString()}
-                                </span>
-                            </div>
-                        </div>
-                    </section>
-                </>
-            )}
-        </div>
+            </Layout>
+            <CountryDetails id={id} />
+        </Layout>
     );
 }

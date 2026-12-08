@@ -1,0 +1,62 @@
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --canvas: #eef2e6;
+  --surface: #fff;
+  --subtle: #f0f4ec;
+  --ink: #20382a;
+  --muted: #475f50;
+  --primary: #396545;
+  --on-primary: #fff;
+  --banner: #253b2e;
+  --border: #90ad94;
+  --success: #195634;
+  --success-surface: #daf4df;
+  --danger: #882c35;
+  --danger-surface: #ffe8ea;
+  --shadow: 0 1px 4px rgb(30 59 38 / 8%);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #151e19;
+  --surface: #202e25;
+  --subtle: #2a3c30;
+  --ink: #e4eee6;
+  --muted: #b4cbb9;
+  --primary: #a1d5a9;
+  --on-primary: #15271a;
+  --banner: #304c38;
+  --border: #657e6c;
+  --success: #c0f1c9;
+  --success-surface: #264834;
+  --danger: #ffbec4;
+  --danger-surface: #503039;
+  --shadow: 0 1px 4px rgb(0 0 0 / 25%);
+}
+:root {
+  --font: system-ui, sans-serif;
+  --small: .8125rem;
+  --body: 1rem;
+  --heading: 1.125rem;
+  --display: clamp(1.4rem, 3vw, 2rem);
+  --bold: 700;
+  --leading: 1.45;
+  --xs: .25rem;
+  --sm: .5rem;
+  --md: .875rem;
+  --lg: 1.25rem;
+  --xl: 1.75rem;
+  --radius: .5rem;
+  --card-radius: 1rem;
+  --pill: 999px;
+  --line: 1px;
+  --focus: 2px;
+  --disabled-opacity: .55;
+  --page-width: 75rem;
+  --tile-width: 12rem;
+  --widget-width: 22rem;
+  --flag-width: 4rem;
+  --spin-size: 1.2em;
+  --spin-time: .8s;
+  --chart-height: 20rem;
+  --banner-text: #fff;
+}
